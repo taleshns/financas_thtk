@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#4f46e5" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Finanças THTK" />
+  <title>Finanças TH &amp; TK — Controle Financeiro do Casal</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar Desktop -->
+    <aside class="sidebar">
+      <div class="brand-box">
+        <div class="brand-logo">TK</div>
+        <div>
+          <div class="brand-title">Finanças TH &amp; TK</div>
+          <div class="brand-sub">Integrado ao Google Sheets</div>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav" aria-label="Navegação principal">
+        <button class="nav-item active" data-tab="dashboard">📊 Visão Geral</button>
+        <button class="nav-item" data-tab="sheet">🧾 Planilha &amp; Lançamentos</button>
+        <button class="nav-item" data-tab="bills">📅 Faturas &amp; Vencimentos</button>
+        <button class="nav-item" data-tab="goals">🎯 Metas &amp; Orçamento</button>
+        <button class="nav-item" data-tab="education">🎓 Educação Financeira</button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <button class="btn btn-primary btn-block" id="btn-sidebar-add">＋ Novo Lançamento</button>
+        <button class="btn btn-outline btn-block btn-sm" id="btn-sidebar-settings">⚙️ Conexão &amp; Segurança</button>
+      </div>
+    </aside>
+
+    <!-- Área Principal -->
+    <div class="main-area">
+      <header class="topbar">
+        <div class="topbar-inner">
+          <div class="topbar-left">
+            <div class="mobile-brand">
+              <div class="brand-logo" style="width:32px;height:32px;font-size:0.84rem;border-radius:9px;">TK</div>
+              <span>TH &amp; TK</span>
+            </div>
+
+            <div class="period-controls" aria-label="Selecionar ano e mês">
+              <select id="sel-year" aria-label="Ano">
+                <option value="2025">2025</option>
+                <option value="2026" selected>2026</option>
+                <option value="2027">2027</option>
+              </select>
+              <span class="muted">/</span>
+              <select id="sel-month" aria-label="Mês"></select>
+            </div>
+          </div>
+
+          <div class="topbar-actions">
+            <button class="sync-pill" id="btn-sync" title="Clique para sincronizar com a planilha">
+              <span class="sync-dot"></span>
+              <span id="sync-label">Prévia Local</span>
+            </button>
+            <button class="icon-btn" id="btn-privacy" title="Ocultar/Mostrar valores (Privacidade)">👁️</button>
+            <button class="icon-btn" id="btn-theme" title="Alternar tema Claro/Escuro">🌙</button>
+            <button class="user-chip" id="btn-settings" title="Conta, Planilha e Segurança">
+              <span class="user-avatar" id="user-avatar">TH</span>
+              <span id="user-short-name">Configurar</span>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <main class="content" id="app-content"></main>
+    </div>
+  </div>
+
+  <!-- Botão Flutuante (+ Lançar) -->
+  <button class="fab" id="btn-fab-add" aria-label="Novo lançamento">
+    <span>＋</span> Lançar
+  </button>
+
+  <!-- Navegação Inferior Mobile -->
+  <nav class="bottom-nav" aria-label="Menu inferior">
+    <button class="bnav-btn active" data-tab="dashboard"><span class="bnav-ico">📊</span><span>Início</span></button>
+    <button class="bnav-btn" data-tab="sheet"><span class="bnav-ico">🧾</span><span>Planilha</span></button>
+    <button class="bnav-btn" data-tab="bills"><span class="bnav-ico">📅</span><span>Faturas</span></button>
+    <button class="bnav-btn" data-tab="goals"><span class="bnav-ico">🎯</span><span>Metas</span></button>
+    <button class="bnav-btn" data-tab="education"><span class="bnav-ico">🎓</span><span>Educar</span></button>
+  </nav>
+
+  <!-- Modal: Novo Lançamento / Editar Célula -->
+  <div class="modal-backdrop hidden" id="modal-tx">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3 id="modal-tx-title">Novo Lançamento</h3>
+        <button class="icon-btn" data-close-modal="modal-tx" aria-label="Fechar">✕</button>
+      </div>
+
+      <div class="mode-toggle">
+        <button type="button" class="mode-opt active" data-tx-mode="add">＋ Somar na categoria</button>
+        <button type="button" class="mode-opt" data-tx-mode="set">✏️ Definir total do mês</button>
+      </div>
+
+      <div class="form-row-2">
+        <div class="field-group">
+          <label for="tx-year">Ano</label>
+          <select id="tx-year" class="input">
+            <option value="2025">2025</option>
+            <option value="2026">2026</option>
+            <option value="2027">2027</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="tx-month">Mês</label>
+          <select id="tx-month" class="input"></select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label for="tx-group">Tipo</label>
+        <select id="tx-group" class="input">
+          <option value="cartoes">💳 Cartão de Crédito</option>
+          <option value="fixas">🏠 Despesa Fixa</option>
+          <option value="entradas">💰 Entrada / Receita</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="tx-category">Categoria (linha da planilha)</label>
+        <select id="tx-category" class="input"></select>
+        <span class="muted small" id="tx-current-hint"></span>
+      </div>
+
+      <div class="field-group">
+        <label for="tx-amount" id="tx-amount-label">Valor a somar (R$)</label>
+        <input type="number" id="tx-amount" step="0.01" min="0" placeholder="0,00" inputmode="decimal" />
+      </div>
+
+      <div class="field-group">
+        <label for="tx-desc">Descrição (opcional — salva na aba LANÇAMENTOS)</label>
+        <input type="text" id="tx-desc" maxlength="120" placeholder="Ex.: Mercado da semana, farmácia, parcela 2/5..." />
+      </div>
+
+      <div class="form-row-2" style="margin-top:4px;">
+        <button type="button" class="btn btn-outline" data-close-modal="modal-tx">Cancelar</button>
+        <button type="button" class="btn btn-primary" id="btn-save-tx">Salvar na Planilha</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Conexão Google Sheets, Login OTP & Segurança -->
+  <div class="modal-backdrop hidden" id="modal-settings">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Conexão &amp; Segurança</h3>
+        <button class="icon-btn" data-close-modal="modal-settings" aria-label="Fechar">✕</button>
+      </div>
+
+      <div id="settings-status-box" class="callout-tip"></div>
+
+      <!-- Conexão Apps Script + Login OTP -->
+      <div class="field-group">
+        <label for="cfg-api-url">URL do Google Apps Script (termina em /exec)</label>
+        <input type="url" id="cfg-api-url" placeholder="https://script.google.com/macros/s/.../exec" />
+      </div>
+
+      <div class="field-group">
+        <label for="cfg-email">Seu e-mail autorizado (TH ou TK)</label>
+        <input type="email" id="cfg-email" placeholder="seuemail@gmail.com" />
+      </div>
+
+      <div id="otp-step-1">
+        <button type="button" class="btn btn-primary btn-block" id="btn-request-otp">
+          ✉️ Enviar Código de 6 Dígitos por E-mail
+        </button>
+      </div>
+
+      <div id="otp-step-2" class="hidden">
+        <div class="field-group" style="margin-bottom:10px;">
+          <label for="cfg-otp-code">Digite o código recebido no e-mail</label>
+          <input type="text" id="cfg-otp-code" maxlength="6" inputmode="numeric" placeholder="000000" style="text-align:center;font-size:1.3rem;letter-spacing:6px;font-weight:800;" />
+        </div>
+        <div class="form-row-2">
+          <button type="button" class="btn btn-outline" id="btn-cancel-otp">Reenviar</button>
+          <button type="button" class="btn btn-success" id="btn-verify-otp">Confirmar e Conectar</button>
+        </div>
+      </div>
+
+      <hr style="border:none;border-top:1px solid var(--border);margin:4px 0;" />
+
+      <!-- Preferências rápidas de segurança e modo -->
+      <div class="field-group">
+        <label>Bloqueio rápido por PIN neste aparelho</label>
+        <div class="form-row-2">
+          <input type="password" id="cfg-pin" maxlength="4" inputmode="numeric" placeholder="4 dígitos (opcional)" />
+          <button type="button" class="btn btn-outline" id="btn-save-pin">Ativar/Remover PIN</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label>Perfil no Modo Prévia Local (dados fictícios para teste)</label>
+        <div class="form-row-2">
+          <button type="button" class="btn btn-soft btn-sm" id="btn-demo-th">Usar como TH</button>
+          <button type="button" class="btn btn-soft btn-sm" id="btn-demo-tk">Usar como TK</button>
+        </div>
+      </div>
+
+      <div class="form-row-2">
+        <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">Restaurar dados prévia</button>
+        <button type="button" class="btn btn-danger btn-sm hidden" id="btn-logout">Desconectar conta</button>
+      </div>
+
+      <div id="install-pwa-wrap" class="hidden">
+        <button type="button" class="btn btn-success btn-block" id="btn-install-pwa">📲 Instalar App no Celular</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Tela de Bloqueio por PIN Local -->
+  <div class="pin-overlay hidden" id="pin-overlay">
+    <div class="pin-card">
+      <div class="brand-logo" style="margin:0 auto 10px;width:48px;height:48px;">TK</div>
+      <h3 style="margin:0 0 4px;">Finanças TH &amp; TK</h3>
+      <p class="muted small" id="pin-msg">Digite seu PIN de 4 dígitos para desbloquear</p>
+      <div class="pin-dots" id="pin-dots">
+        <span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span><span class="pin-dot"></span>
+      </div>
+      <div class="pin-pad" id="pin-pad">
+        <button class="pin-key" data-k="1">1</button><button class="pin-key" data-k="2">2</button><button class="pin-key" data-k="3">3</button>
+        <button class="pin-key" data-k="4">4</button><button class="pin-key" data-k="5">5</button><button class="pin-key" data-k="6">6</button>
+        <button class="pin-key" data-k="7">7</button><button class="pin-key" data-k="8">8</button><button class="pin-key" data-k="9">9</button>
+        <button class="pin-key" data-k="C">Limpar</button><button class="pin-key" data-k="0">0</button><button class="pin-key" data-k="B">⌫</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <!-- Scripts (sem build necessário — 100% compatível com qualquer hospedagem estática) -->
+  <script src="js/config.js"></script>
+  <script src="js/seed-data.js"></script>
+  <script src="js/api.js"></script>
+  <script src="js/analytics.js"></script>
+  <script src="js/charts.js"></script>
+  <script src="js/education.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
